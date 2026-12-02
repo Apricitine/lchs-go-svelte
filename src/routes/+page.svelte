@@ -42,18 +42,26 @@
 
   const currentPeriod = $derived(
     daySchedule.find((p) => p.isCurrent(day)) ??
-      time.period("", dayjs(), dayjs(), false)
+      // Nothing is current once the schedule has run out (the last minute of the day, after "11:59 PM"),
+      // so stay on the period that just ended rather than showing an empty one
+      daySchedule.findLast((p) => !day.isBefore(p.start)) ??
+      time.period("", day, day, false)
   )
 
-  const secondsLeft = $derived(currentPeriod.end.diff(day, "seconds"))
-  const minutesLeft = $derived(Math.round(secondsLeft / 60))
-  const percentCompleted = $derived(
-    Math.round(
-      100 -
-        (secondsLeft / currentPeriod.end.diff(currentPeriod.start, "seconds")) *
-          100
-    )
+  const periodSeconds = $derived(
+    currentPeriod.end.diff(currentPeriod.start, "seconds")
   )
+  const secondsLeft = $derived(
+    Math.max(0, currentPeriod.end.diff(day, "seconds"))
+  )
+  const minutesLeft = $derived(Math.round(secondsLeft / 60))
+  // Fraction of the period that has elapsed: 0 as it starts, 1 as it ends (never NaN or out of range)
+  const progress = $derived(
+    periodSeconds > 0
+      ? Math.min(1, Math.max(0, 1 - secondsLeft / periodSeconds))
+      : 0
+  )
+  const percentCompleted = $derived(Math.round(progress * 100))
 
   const greeting = $derived(
     interpolateTranslation(
@@ -78,8 +86,7 @@
   </h1>
   <main class="schedule-container">
     <div class="period-info">
-      <!-- TODO fix circleProgress!! -->
-      <Progress circleProgress={100} now={day.format("hh:mm")} />
+      <Progress circleProgress={progress * 100} now={day.format("hh:mm")} />
       <Info
         periodStart={currentPeriod.start.format(format)}
         periodEnd={currentPeriod.end.format(format)}

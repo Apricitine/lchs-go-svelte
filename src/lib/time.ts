@@ -62,7 +62,9 @@ export function period(
     end: periodEnd,
     passing: passing,
     isCurrent(time: dayjs.Dayjs): boolean {
-      return time.isBetween(this.start, this.end)
+      // Start is inclusive and end is exclusive, so the instant one period ends belongs to the next one
+      // instead of to neither
+      return time.isBetween(this.start, this.end, null, "[)")
     }
   } satisfies Period
 }
