@@ -33,6 +33,7 @@
     const cached = eventCache.get(key)
     if (cached) {
       events = cached
+      eventsError = false
       return
     }
 

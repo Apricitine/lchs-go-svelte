@@ -55,6 +55,8 @@ export const GET: RequestHandler = async ({ url, fetch, setHeaders }) => {
     pageToken = data.nextPageToken
   } while (pageToken)
 
-  setHeaders({ "cache-control": "public, max-age=300, s-maxage=300" })
+  // Browsers must not keep their own copy (max-age=0), or an event added in Google Calendar stays invisible on
+  // reload until that copy expires. The CDN may still share one response for 5 minutes to spare the Google quota.
+  setHeaders({ "cache-control": "public, max-age=0, s-maxage=300" })
   return json(events)
 }

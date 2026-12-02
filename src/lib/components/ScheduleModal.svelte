@@ -114,6 +114,9 @@
 
 <style lang="css">
     dialog {
+      /* Browsers centre a modal dialog with `margin: auto`, but the global `* { margin: 0 }` reset in
+         +layout.svelte removes it and pins the dialog to the top-left corner. Put it back. */
+      margin: auto;
       width: min(760px, calc(100vw - 2rem));
       max-height: calc(100vh - 2rem);
       border-radius: 18px;

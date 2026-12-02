@@ -82,6 +82,13 @@ export const formatEventWhen = (event: CalendarEvent): string | null => {
 export const fetchEvents = async (from: Dayjs, to: Dayjs, fetcher: typeof fetch = fetch): Promise<CalendarEvent[]> => {
   const params = new URLSearchParams({ from: from.format("YYYY-MM-DD"), to: to.format("YYYY-MM-DD") })
   const response = await fetcher(`/api/events?${params}`)
-  if (!response.ok) throw new Error(`Failed to load events (${response.status})`)
+  if (!response.ok) {
+    // Our endpoint says why it failed (e.g. a missing API key); keep that in the error instead of only the status
+    const reason = await response
+      .json()
+      .then((body: { message?: string }) => body.message)
+      .catch(() => undefined)
+    throw new Error(`Failed to load events (${response.status})${reason ? `: ${reason}` : ""}`)
+  }
   return (await response.json()) as CalendarEvent[]
 }
